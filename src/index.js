@@ -44,6 +44,11 @@ async function logRollResult(playerName, block, diceResult, attribute) {
   );
 }
 
+// Função para sortear se, no confronto, o ataque será feito com um casco ou uma bomba.
+async function getRandomAttack() {
+  return Math.random() < 0.5 ? 'CASCO' : 'BOMBA';
+}
+
 async function playRaceEngine(p1, p2) {
   for (let round = 1; round <= 5; round++) {
     console.log(`🏁 Rodada ${round} iniciando...`);
@@ -117,23 +122,41 @@ async function playRaceEngine(p1, p2) {
     if (block === 'CONFRONTO') {
       let powerResult1 = p1.PODER + diceResult1;
       let powerResult2 = p2.PODER + diceResult2;
+      let attackArtifact = await getRandomAttack();
 
-      console.log(`${p1.NOME} confrontou com ${p2.NOME}! 🥊`);
+      console.log(`${p1.NOME} confrontou com ${p2.NOME} com ${attackArtifact}! 🥊`);
 
       await logRollResult(p1.NOME, 'poder', diceResult1, p1.PODER);
       await logRollResult(p2.NOME, 'poder', diceResult2, p2.PODER);
 
-      if (powerResult1 > powerResult2 && p2.PONTOS > 0) {
-        console.log(`${p1.NOME} venceu o confronto! ${p2.NOME} perdeu 1 ponto! 🐢\n`);
-        p2.PONTOS--;
+      if (powerResult1 > powerResult2) {
+        console.log(`${p1.NOME} venceu o confronto ${p2.NOME} ${attackArtifact === "CASCO" ? "com o casco! 🐢" : "com a bomba! 💣"}\n`);
+        console.log(`${p1.NOME} ganhou o TURBO! 🎉\n`);
+        console.log(`${p2.NOME} ${attackArtifact === "CASCO" ? "perdeu 1 ponto!" : "perdeu 2 pontos!"} 😢\n`);
+
+        p1.PONTOS++;
+        
+        if (attackArtifact === "CASCO") {
+          p2.PONTOS > 0 ? p2.PONTOS--: 0;
+        } else {
+          p2.PONTOS > 1 ? p2.PONTOS -= 2 : p2.PONTOS = 0;
+        }
       };
 
-      if (powerResult2 > powerResult1 && p1.PONTOS > 0) {
-        console.log(`${p2.NOME} venceu o confronto! ${p1.NOME} perdeu 1 ponto! 🐢`);
-        p1.PONTOS--;
+      if (powerResult2 > powerResult1) {
+        console.log(`${p2.NOME} venceu o confronto! ${p1.NOME} ${attackArtifact === "CASCO" ? "com o casco! 🐢" : "com a bomba! 💣"}\n`);
+        console.log(`${p2.NOME} ganhou o TURBO! 🎉\n`);
+        console.log(`${p1.NOME} ${attackArtifact === "CASCO" ? "perdeu 1 ponto!" : "perdeu 2 pontos!"} 😢\n`);
+        p2.PONTOS++;
+
+        if (attackArtifact === "CASCO") {
+          p1.PONTOS > 0 ? p1.PONTOS--: 0;
+        } else {
+          p1.PONTOS > 1 ? p1.PONTOS -= 2 : p1.PONTOS = 0;
+        }
       };
 
-      console.log(powerResult1 === powerResult2 ? "Confronto empatado!, Nenhum ponto foi perdido.\\n" : "");
+      console.log(powerResult1 === powerResult2 ? "Confronto empatado!, Nenhum ponto foi perdido.\n" : "");
     }
   }
 }
@@ -151,7 +174,7 @@ async function declareWinner (p1, p2) {
     console.log("A corrida terminou empatada!");
 };
 
-// Utilizando o connceito de função auto-invocáda, para que a função seja executada assim que o arquivo for carregado
+// Utilizando o conceito de função auto-invocada, para que a função seja executada assim que o arquivo for carregado
 (async function main() {
   console.log(
     `🏁🚨 Corrida entre ${player1.NOME} e ${player2.NOME} começando...\n`
